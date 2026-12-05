@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC — Konoha Med</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Tokens do Design System Konoha Med (Tema Claro Original) */
+      --primary: #B84700;
+      --primary-hover: #9A3B00;
+      --on-primary: #FFFFFF;
+      --primary-container: #F26411;
+      --on-primary-container: #141415;
+      --secondary: #52525B;
+      --secondary-container: #E4E4E7;
+      --on-secondary-container: #18181B;
+      --tertiary: #8C6200;
+      --tertiary-container: #FACC15;
+      --on-tertiary-container: #141415;
+      
+      /* Status Semânticos */
+      --success: #1E6B47;
+      --success-container: #D8F3E5;
+      --on-success-container: #0B3B24;
+      --warning: #8C6200;
+      --warning-container: #FEF08A;
+      --on-warning-container: #3B2800;
+      --error: #BA1A1A;
+      --error-container: #FFDAD6;
+      --on-error-container: #93000A;
+
+      /* Superfícies e Bordas */
+      --background: #F4F4F5;
+      --surface-bright: #FAFAFA;
+      --surface-container-lowest: #FFFFFF;
+      --surface-container-low: #EEEEF0;
+      --surface-container: #E4E4E7;
+      --on-surface: #141415;
+      --on-surface-variant: #52525B;
+      --outline: #71717A;
+      --outline-variant: #D4D4D8;
+
+      /* Tipografia */
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-sans: 'Work Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+
+      /* Espaçamento & Formas */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+
+      /* Movimento */
+      --transition-state: 120ms ease-out;
+      --transition-gauge: 300ms cubic-bezier(0.2, 0, 0, 1);
+      --transition-panel: 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Tema Escuro: Temática Akatsuki (Preto & Vermelho Carmesim) */
+    [data-theme="dark"] {
+      --primary: #DC2626;
+      --primary-hover: #EF4444;
+      --on-primary: #FFFFFF;
+      --primary-container: #7F1D1D;
+      --on-primary-container: #FEE2E2;
+      --secondary: #A1A1AA;
+      --secondary-container: #27272A;
+      --on-secondary-container: #F4F4F5;
+      --tertiary: #F87171;
+      --tertiary-container: #450A0A;
+      --on-tertiary-container: #FECACA;
+
+      /* Status Semânticos adaptados ao escuro */
+      --success: #34D399;
+      --success-container: #064E3B;
+      --on-success-container: #A7F3D0;
+      --warning: #FBBF24;
+      --warning-container: #451A03;
+      --on-warning-container: #FDE68A;
+      --error: #F87171;
+      --error-container: #7F1D1D;
+      --on-error-container: #FECACA;
+
+      /* Superfícies em tons de preto e grafite */
+      --background: #09090B;
+      --surface-bright: #18181B;
+      --surface-container-lowest: #111113;
+      --surface-container-low: #18181B;
+      --surface-container: #222226;
+      --on-surface: #F4F4F5;
+      --on-surface-variant: #A1A1AA;
+      --outline: #71717A;
+      --outline-variant: #2E2E34;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .layout-container {
+      width: 100%;
+      max-width: 896px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    /* Cabeçalho */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background-color: var(--primary);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-primary);
+      flex-shrink: 0;
+      transition: background-color var(--transition-state);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 36px;
+      letter-spacing: -0.25px;
+      color: var(--on-surface);
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .protocol-badge {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    [data-theme="dark"] .protocol-badge {
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    /* Botão Seletor de Tema */
+    .theme-toggle-btn {
+      background-color: var(--surface-container-lowest);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all var(--transition-state);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .theme-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      display: inline-block;
+    }
+
+    /* Card Principal */
+    .diagnostic-card {
+      background-color: var(--surface-container-lowest);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+
+    /* Barra de Abas */
+    .card-header-tabs {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-lowest);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 16px 4px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      position: relative;
+      transition: color var(--transition-state);
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: var(--primary);
+    }
+
+    .status-indicator {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    /* Corpo das Abas */
+    .tab-panel {
+      display: none;
+      padding: 32px 24px;
+      animation: panelEnter var(--transition-panel);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* Coluna Esquerda: Inputs */
+    .input-column {
+      padding-right: 32px;
+      border-right: 1px solid var(--outline-variant);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 32px;
+      color: var(--on-surface);
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--on-surface-variant);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--on-surface);
+      background-color: var(--surface-container-lowest);
+      transition: border-color var(--transition-state), background-color 200ms ease;
+    }
+
+    .form-input::placeholder {
+      color: var(--outline);
+      font-weight: 700;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-hint {
+      display: block;
+      font-size: 11px;
+      color: var(--on-surface-variant);
+      margin-top: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-state);
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-container-lowest);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Presets de Shinobi */
+    .presets-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .presets-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      margin-bottom: 10px;
+    }
+
+    .presets-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-chip {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-secondary-container);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-state);
+    }
+
+    .preset-chip:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .preset-chip.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Coluna Direita: Ficha Médica */
+    .output-column {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 410px;
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+
+    /* Estado Vazio */
+    .empty-state {
+      text-align: center;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .empty-icon-circle {
+      width: 48px;
+      height: 48px;
+      background-color: var(--surface-container-lowest);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--primary);
+    }
+
+    .empty-title {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--on-surface-variant);
+    }
+
+    /* Estado Preenchido (Diagnóstico) */
+    .result-state {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: 16px;
+      gap: 12px;
+    }
+
+    .result-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--on-surface-variant);
+      margin-bottom: 4px;
+    }
+
+    .result-rank-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 32px;
+      color: var(--on-surface);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .pill-success { background-color: var(--success-container); color: var(--on-success-container); }
+    .pill-warning { background-color: var(--warning-container); color: var(--on-warning-container); }
+    .pill-error   { background-color: var(--error-container); color: var(--on-error-container); }
+
+    .metric-block {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .bmi-value {
+      font-family: var(--font-mono);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 52px;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .bmi-unit {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--on-surface-variant);
+    }
+
+    /* Barra de Equilíbrio de Chakra */
+    .gauge-section {
+      background-color: var(--surface-container-lowest);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(
+        to right,
+        #3B82F6 0%,
+        #3B82F6 18%,
+        #1E6B47 18%,
+        #1E6B47 46%,
+        #FACC15 46%,
+        #FACC15 68%,
+        #BA1A1A 68%,
+        #BA1A1A 100%
+      );
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      background-color: var(--on-surface);
+      border: 3px solid var(--surface-container-lowest);
+      border-radius: var(--radius-full);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      transition: left var(--transition-gauge);
+      left: 0%;
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--on-surface-variant);
+      margin-top: 8px;
+    }
+
+    /* Parecer Médico */
+    .medical-briefing {
+      background-color: var(--surface-container-lowest);
+      border-left: 3px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--on-surface);
+    }
+
+    .medical-briefing strong {
+      display: block;
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .ideal-range-footer {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: 12px;
+    }
+
+    .ideal-range-footer span.mono {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* Aba Comparar Shinobi */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .shinobi-card {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shinobi-card h4 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .shinobi-card .rank-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .shinobi-stats {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 8px 0;
+    }
+
+    .shinobi-stats strong {
+      color: var(--on-surface);
+    }
+
+    /* Rodapé */
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-column {
+        padding-right: 0;
+        padding-bottom: 24px;
+        border-right: none;
+        border-bottom: 1px solid var(--outline-variant);
+      }
+
+      .brand-title {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout-container">
+    <!-- Cabeçalho Konoha Med -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Konoha Med</h1>
+          <p class="brand-subtitle" id="brand-subtitle">Avaliação de Índice de Massa Corporal · Divisão Médica da Folha</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="protocol-badge" id="protocol-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <line x1="12" y1="11" x2="12" y2="17"></line>
+            <line x1="9" y1="14" x2="15" y2="14"></line>
+          </svg>
+          <span>Protocolo Tsunade</span>
+        </div>
+
+        <!-- Botão de Alternância de Tema (Claro / Akatsuki Escuro) -->
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" aria-label="Alternar tema entre Claro e Escuro Akatsuki">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span id="theme-label">Tema: Claro (Konoha)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Card Principal -->
+    <main class="diagnostic-card">
+      <div class="card-header-tabs">
+        <nav class="tabs-nav" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="calculo">Cálculo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="comparar">Comparar Shinobi</button>
+        </nav>
+        <span class="status-indicator" id="header-status">Pronto para medição</span>
+      </div>
+
+      <!-- Painel 1: Cálculo -->
+      <section id="panel-calculo" class="tab-panel active" role="tabpanel">
+        <div class="calc-grid">
+          <!-- Coluna Esquerda: Medidas do Shinobi -->
+          <div class="input-column">
+            <h2 class="section-title">Medidas do Shinobi</h2>
+            <p class="section-desc">Informe seu peso e altura para gerar a Ficha Médica de Konoha.</p>
+
+            <form id="form-imc" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="peso">Peso (kg)</label>
+                <input type="text" inputmode="decimal" id="peso" class="form-input" placeholder="Ex: 68,5" autocomplete="off">
+                <span class="form-hint">Valor em quilogramas (20 a 300 kg)</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="altura">Altura (cm)</label>
+                <input type="text" inputmode="decimal" id="altura" class="form-input" placeholder="Ex: 175" autocomplete="off">
+                <span class="form-hint">Em centímetros (175) ou metros (1,75)</span>
+              </div>
+
+              <div class="btn-group">
+                <button type="submit" class="btn btn-primary">Calcular</button>
+                <button type="button" class="btn btn-secondary" id="btn-limpar">Limpar</button>
+              </div>
+            </form>
+
+            <div class="presets-section">
+              <span class="presets-label">Testar com shinobi de referência</span>
+              <div class="presets-list">
+                <button type="button" class="preset-chip" data-peso="50,9" data-altura="166" data-nome="Naruto Uzumaki">Naruto</button>
+                <button type="button" class="preset-chip" data-peso="52,2" data-altura="168" data-nome="Sasuke Uchiha">Sasuke</button>
+                <button type="button" class="preset-chip" data-peso="54,7" data-altura="172" data-nome="Rock Lee">Rock Lee</button>
+                <button type="button" class="preset-chip" data-peso="67,5" data-altura="181" data-nome="Kakashi Hatake">Kakashi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Ficha Médica de Konoha -->
+          <div class="output-column" aria-live="polite">
+            <!-- Estado Inicial Vazio -->
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon-circle" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                  <circle cx="10" cy="11" r="2"></circle>
+                  <path d="M7 17c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5"></path>
+                  <line x1="15" y1="11" x2="18" y2="11"></line>
+                  <line x1="15" y1="15" x2="18" y2="15"></line>
+                </svg>
+              </div>
+              <h3 class="empty-title">Ficha Médica de Konoha</h3>
+              <p class="empty-desc">Preencha peso e altura ao lado e clique em Calcular para revelar seu IMC, sua Patente Física e o diagnóstico da Divisão Médica.</p>
+            </div>
+
+            <!-- Estado Preenchido com Diagnóstico -->
+            <div class="result-state" id="result-state">
+              <div class="result-header">
+                <div>
+                  <div class="result-kicker" id="result-subject">Ficha Médica de Konoha · Patente Física</div>
+                  <h3 class="result-rank-title" id="result-rank">Jounin — Equilíbrio Pleno</h3>
+                </div>
+                <span class="status-pill pill-success" id="result-badge">Peso normal</span>
+              </div>
+
+              <div class="metric-block">
+                <span class="bmi-value" id="bmi-number">21,4</span>
+                <span class="bmi-unit">kg/m²</span>
+              </div>
+
+              <!-- Equilíbrio de Chakra (Escala Visual) -->
+              <div class="gauge-section">
+                <div class="gauge-header">
+                  <span>Equilíbrio de Chakra</span>
+                  <span id="chakra-status-text">Fluxo Estável</span>
+                </div>
+                <div class="gauge-track">
+                  <div class="gauge-marker" id="gauge-marker"></div>
+                </div>
+                <div class="gauge-labels">
+                  <span>&lt; 18,5</span>
+                  <span>18,5 — 24,9</span>
+                  <span>25,0 — 29,9</span>
+                  <span>&ge; 30,0</span>
+                </div>
+              </div>
+
+              <div class="medical-briefing">
+                <strong id="briefing-title">Parecer da Divisão Médica (Protocolo Tsunade)</strong>
+                <p id="medical-advice">Seu controle corporal e reserva física estão em harmonia ideal para missões de alta intensidade.</p>
+              </div>
+
+              <div class="ideal-range-footer">
+                <span>Faixa saudável para esta estatura:</span>
+                <span class="mono" id="ideal-weight-range">56,7 kg – 76,3 kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel 2: Comparar Shinobi -->
+      <section id="panel-comparar" class="tab-panel" role="tabpanel">
+        <h2 class="section-title">Arquivos da Divisão Médica — Referências Shinobi</h2>
+        <p class="section-desc">Compare suas medidas com os registros oficiais dos ninjas da Folha (fase Shippuden) ou carregue um perfil direto no calculador.</p>
+
+        <div class="compare-grid" id="shinobi-cards-container"></div>
+      </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+      <span>Hospital Central de Konohagakure · Referência OMS (IMC = peso / altura²)</span>
+      <span>Uso informativo e recreativo</span>
+    </footer>
+  </div>
+
+  <script>
+    // Controle de Tema (Claro Original vs Escuro Akatsuki)
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+    const protocolBadgeText = document.querySelector('#protocol-badge span');
+    const briefingTitle = document.getElementById('briefing-title');
+
+    function aplicarTema(tema) {
+      if (tema === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeLabel.textContent = 'Tema: Escuro (Akatsuki)';
+        protocolBadgeText.textContent = 'Nuvem Vermelha · Akatsuki';
+        briefingTitle.textContent = 'Relatório de Campo (Arquivo Akatsuki)';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeLabel.textContent = 'Tema: Claro (Konoha)';
+        protocolBadgeText.textContent = 'Protocolo Tsunade';
+        briefingTitle.textContent = 'Parecer da Divisão Médica (Protocolo Tsunade)';
+      }
+      localStorage.setItem('konoha-med-theme', tema);
+    }
+
+    btnThemeToggle.addEventListener('click', () => {
+      const temaAtual = document.documentElement.getAttribute('data-theme');
+      aplicarTema(temaAtual === 'dark' ? 'light' : 'dark');
+    });
+
+    // Restaura preferência salva ao carregar
+    const temaSalvo = localStorage.getItem('konoha-med-theme');
+    if (temaSalvo === 'dark') {
+      aplicarTema('dark');
+    }
+
+    // Dados de referência oficiais dos Shinobi
+    const SHINOBI_DB = [
+      { nome: 'Naruto Uzumaki', patente: 'Genin · Jinchuuriki', peso: 50.9, altura: 166 },
+      { nome: 'Sasuke Uchiha', patente: 'Nukenin · Clã Uchiha', peso: 52.2, altura: 168 },
+      { nome: 'Rock Lee', patente: 'Chunin · Especialista Taijutsu', peso: 54.7, altura: 172 },
+      { nome: 'Kakashi Hatake', patente: 'Jounin · Ninja Copiador', peso: 67.5, altura: 181 }
+    ];
+
+    // Elementos DOM
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const headerStatus = document.getElementById('header-status');
+
+    const formImc = document.getElementById('form-imc');
+    const inputPeso = document.getElementById('peso');
+    const inputAltura = document.getElementById('altura');
+    const btnLimpar = document.getElementById('btn-limpar');
+    const presetChips = document.querySelectorAll('.preset-chip');
+
+    const emptyState = document.getElementById('empty-state');
+    const resultState = document.getElementById('result-state');
+    const resultSubject = document.getElementById('result-subject');
+    const resultRank = document.getElementById('result-rank');
+    const resultBadge = document.getElementById('result-badge');
+    const bmiNumber = document.getElementById('bmi-number');
+    const chakraStatusText = document.getElementById('chakra-status-text');
+    const gaugeMarker = document.getElementById('gauge-marker');
+    const medicalAdvice = document.getElementById('medical-advice');
+    const idealWeightRange = document.getElementById('ideal-weight-range');
+    const shinobiCardsContainer = document.getElementById('shinobi-cards-container');
+
+    let shinobiSelecionado = null;
+
+    function formatarPtBr(numero, casas = 1) {
+      return numero.toFixed(casas).replace('.', ',');
+    }
+
+    function parseEntrada(valor) {
+      if (!valor) return NaN;
+      return parseFloat(valor.trim().replace(',', '.'));
+    }
+
+    function obterDiagnostico(imc) {
+      if (imc < 18.5) {
+        return {
+          classificacao: 'Abaixo do peso',
+          patente: 'Genin — Reserva Baixa',
+          chakra: 'Chakra Disperso',
+          pillClass: 'pill-warning',
+          parecer: 'Seus níveis de massa corporal estão abaixo da linha de base. Recomenda-se reforço calórico e nutricional antes de missões prolongadas.'
+        };
+      } else if (imc < 25) {
+        return {
+          classificacao: 'Peso normal',
+          patente: 'Jounin — Equilíbrio Pleno',
+          chakra: 'Fluxo Estável',
+          pillClass: 'pill-success',
+          parecer: 'Excelente condicionamento físico. Seu equilíbrio entre massa corporal e estatura garante agilidade e controle preciso de chakra.'
+        };
+      } else if (imc < 30) {
+        return {
+          classificacao: 'Sobrepeso',
+          patente: 'Chunin — Sobrecarga Leve',
+          chakra: 'Tensão Moderada',
+          pillClass: 'pill-warning',
+          parecer: 'Há um leve acúmulo acima da faixa ideal. Treinos aeróbicos regulares e ajuste alimentar restaurarão sua velocidade máxima.'
+        };
+      } else if (imc < 35) {
+        return {
+          classificacao: 'Obesidade Grau I',
+          patente: 'Alerta Médico · Grau I',
+          chakra: 'Fluxo Sobrecarregado',
+          pillClass: 'pill-error',
+          parecer: 'A sobrecarga articular e metabólica exige acompanhamento. Inicie um protocolo gradual de condicionamento e reeducação nutricional.'
+        };
+      } else if (imc < 40) {
+        return {
+          classificacao: 'Obesidade Grau II',
+          patente: 'Alerta Médico · Grau II',
+          chakra: 'Estagnação Severa',
+          pillClass: 'pill-error',
+          parecer: 'Risco elevado para a resistência cardiovascular. Recomenda-se avaliação direta com um especialista médico.'
+        };
+      } else {
+        return {
+          classificacao: 'Obesidade Grau III',
+          patente: 'Protocolo Crítico · Grau III',
+          chakra: 'Bloqueio Crítico',
+          pillClass: 'pill-error',
+          parecer: 'Condição de alta prioridade clínica. Procure suporte médico especializado para estabelecer um plano seguro de recuperação física.'
+        };
+      }
+    }
+
+    function calcularPosicaoGauge(imc) {
+      let percent = 0;
+      if (imc < 18.5) {
+        percent = ((imc - 12) / (18.5 - 12)) * 18;
+      } else if (imc < 25) {
+        percent = 18 + ((imc - 18.5) / (25 - 18.5)) * 28;
+      } else if (imc < 30) {
+        percent = 46 + ((imc - 25) / (30 - 25)) * 22;
+      } else {
+        percent = 68 + ((imc - 30) / (42 - 30)) * 32;
+      }
+      return Math.max(2, Math.min(98, percent));
+    }
+
+    function executarCalculo(nomeReferencia = null) {
+      const peso = parseEntrada(inputPeso.value);
+      let altura = parseEntrada(inputAltura.value);
+
+      if (isNaN(peso) || peso < 20 || peso > 300) {
+        headerStatus.textContent = 'Erro: informe um peso entre 20 e 300 kg';
+        headerStatus.style.color = 'var(--error)';
+        inputPeso.focus();
+        return;
+      }
+
+      if (isNaN(altura) || altura <= 0) {
+        headerStatus.textContent = 'Erro: informe uma altura válida';
+        headerStatus.style.color = 'var(--error)';
+        inputAltura.focus();
+        return;
+      }
+
+      if (altura > 3) {
+        altura = altura / 100;
+      }
+
+      if (altura < 0.8 || altura > 2.5) {
+        headerStatus.textContent = 'Erro: altura fora da faixa válida (80 a 250 cm)';
+        headerStatus.style.color = 'var(--error)';
+        inputAltura.focus();
+        return;
+      }
+
+      const imc = peso / (altura * altura);
+      const diag = obterDiagnostico(imc);
+      const pesoMinIdeal = 18.5 * (altura * altura);
+      const pesoMaxIdeal = 24.9 * (altura * altura);
+
+      resultSubject.textContent = nomeReferencia
+        ? `Registro Oficial · ${nomeReferencia}`
+        : 'Ficha Médica · Patente Física';
+      resultRank.textContent = diag.patente;
+      resultBadge.textContent = diag.classificacao;
+      resultBadge.className = `status-pill ${diag.pillClass}`;
+      bmiNumber.textContent = formatarPtBr(imc, 1);
+      chakraStatusText.textContent = diag.chakra;
+      medicalAdvice.textContent = diag.parecer;
+      idealWeightRange.textContent = `${formatarPtBr(pesoMinIdeal, 1)} kg – ${formatarPtBr(pesoMaxIdeal, 1)} kg`;
+
+      emptyState.style.display = 'none';
+      resultState.style.display = 'flex';
+      headerStatus.textContent = 'Diagnóstico emitido';
+      headerStatus.style.color = 'var(--success)';
+
+      requestAnimationFrame(() => {
+        gaugeMarker.style.left = `${calcularPosicaoGauge(imc)}%`;
+      });
+    }
+
+    formImc.addEventListener('submit', (e) => {
+      e.preventDefault();
+      executarCalculo(shinobiSelecionado);
+    });
+
+    [inputPeso, inputAltura].forEach((input) => {
+      input.addEventListener('input', () => {
+        shinobiSelecionado = null;
+        presetChips.forEach((c) => c.classList.remove('active'));
+      });
+    });
+
+    btnLimpar.addEventListener('click', () => {
+      formImc.reset();
+      shinobiSelecionado = null;
+      presetChips.forEach((c) => c.classList.remove('active'));
+      resultState.style.display = 'none';
+      emptyState.style.display = 'block';
+      gaugeMarker.style.left = '0%';
+      headerStatus.textContent = 'Pronto para medição';
+      headerStatus.style.color = 'var(--on-surface-variant)';
+      inputPeso.focus();
+    });
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        presetChips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        inputPeso.value = chip.dataset.peso;
+        inputAltura.value = chip.dataset.altura;
+        shinobiSelecionado = chip.dataset.nome;
+
+        executarCalculo(shinobiSelecionado);
+      });
+    });
+
+    function ativarAba(tabId) {
+      tabButtons.forEach((btn) => {
+        const isTarget = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', isTarget);
+      });
+
+      tabPanels.forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => ativarAba(btn.dataset.tab));
+    });
+
+    function renderizarComparacaoShinobi() {
+      shinobiCardsContainer.innerHTML = '';
+
+      SHINOBI_DB.forEach((shinobi) => {
+        const alturaM = shinobi.altura / 100;
+        const imc = shinobi.peso / (alturaM * alturaM);
+        const diag = obterDiagnostico(imc);
+
+        const card = document.createElement('div');
+        card.className = 'shinobi-card';
+        card.innerHTML = `
+          <div>
+            <span class="rank-tag">${shinobi.patente}</span>
+            <h4>${shinobi.nome}</h4>
+          </div>
+          <div class="shinobi-stats">
+            <div>Peso: <strong>${formatarPtBr(shinobi.peso, 1)} kg</strong></div>
+            <div>Altura: <strong>${shinobi.altura} cm</strong></div>
+            <div>IMC: <strong>${formatarPtBr(imc, 1)} kg/m²</strong></div>
+          </div>
+          <div>
+            <span class="status-pill ${diag.pillClass}" style="display:inline-block; margin-bottom: 12px;">${diag.classificacao}</span>
+            <button type="button" class="btn btn-secondary" style="width:100%; padding:8px 12px; font-size:12px;">Carregar na Ficha</button>
+          </div>
+        `;
+
+        card.querySelector('button').addEventListener('click', () => {
+          ativarAba('calculo');
+          inputPeso.value = formatarPtBr(shinobi.peso, 1);
+          inputAltura.value = shinobi.altura;
+          shinobiSelecionado = shinobi.nome;
+
+          presetChips.forEach((c) => {
+            c.classList.toggle('active', c.dataset.nome === shinobi.nome);
+          });
+
+          executarCalculo(shinobi.nome);
+        });
+
+        shinobiCardsContainer.appendChild(card);
+      });
+    }
+
+    renderizarComparacaoShinobi();
+  </script>
+
+</body>
+</html>
